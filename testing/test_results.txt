@@ -1,0 +1,230 @@
+newman
+
+Online Store Management System
+
+❏ 1. Categories
+↳ Create category
+  POST http://127.0.0.1:8000/categories/ [201 Created, 276B, 24ms]
+  ✓  Status code is 201
+
+↳ Retrieve all categories
+  GET http://127.0.0.1:8000/categories/ [200 OK, 273B, 10ms]
+  ✓  Status code is 200
+  ✓  Contains the new category
+
+↳ Retrieve category by ID
+  GET http://127.0.0.1:8000/categories/1 [200 OK, 271B, 8ms]
+  ✓  Status code is 200
+
+↳ Update category
+  PUT http://127.0.0.1:8000/categories/1 [200 OK, 280B, 6ms]
+  ✓  Status code is 200
+  ✓  Description changed
+
+↳ Error: duplicate category name
+  POST http://127.0.0.1:8000/categories/ [409 Conflict, 195B, 3ms]
+  ✓  Status code is 409
+
+❏ 2. Products
+↳ Create product: mouse, stock 20
+  POST http://127.0.0.1:8000/products/ [201 Created, 307B, 5ms]
+  ✓  Status code is 201
+
+↳ Create product: keyboard, stock 10
+  POST http://127.0.0.1:8000/products/ [201 Created, 313B, 16ms]
+  ✓  Status code is 201
+
+↳ Retrieve all products
+  GET http://127.0.0.1:8000/products/ [200 OK, 487B, 4ms]
+  ✓  Status code is 200
+
+↳ Retrieve products of a category
+  GET http://127.0.0.1:8000/products/?category_id=1 [200 OK, 487B, 5ms]
+  ✓  Status code is 200
+  ✓  Returns the 2 products
+
+↳ Retrieve product by ID
+  GET http://127.0.0.1:8000/products/1 [200 OK, 302B, 4ms]
+  ✓  Status code is 200
+
+↳ Update product
+  PUT http://127.0.0.1:8000/products/1 [200 OK, 306B, 6ms]
+  ✓  Status code is 200
+  ✓  Price changed
+
+↳ Error: category does not exist
+  POST http://127.0.0.1:8000/products/ [404 Not Found, 174B, 4ms]
+  ✓  Status code is 404
+
+↳ Error: negative price
+  POST http://127.0.0.1:8000/products/ [422 Unprocessable Content, 242B, 3ms]
+  ✓  Status code is 422
+
+❏ 3. Customers
+↳ Register customer
+  POST http://127.0.0.1:8000/customers/ [201 Created, 343B, 7ms]
+  ✓  Status code is 201
+
+↳ Retrieve all customers
+  GET http://127.0.0.1:8000/customers/ [200 OK, 340B, 4ms]
+  ✓  Status code is 200
+
+↳ Retrieve customer by ID
+  GET http://127.0.0.1:8000/customers/1 [200 OK, 338B, 4ms]
+  ✓  Status code is 200
+
+↳ Update customer
+  PUT http://127.0.0.1:8000/customers/1 [200 OK, 341B, 5ms]
+  ✓  Status code is 200
+
+↳ Error: email already registered
+  POST http://127.0.0.1:8000/customers/ [409 Conflict, 204B, 4ms]
+  ✓  Status code is 409
+
+↳ Error: invalid email
+  POST http://127.0.0.1:8000/customers/ [422 Unprocessable Content, 285B, 2ms]
+  ✓  Status code is 422
+
+❏ 4. Orders
+↳ Create order with multiple products
+  POST http://127.0.0.1:8000/orders/ [201 Created, 477B, 8ms]
+  ✓  Status code is 201
+  ✓  Backend calculated the total: 2 x 2750.00 + 12500.50
+  ✓  Status is Pending
+
+↳ Verify stock was reduced (20 to 18)
+  GET http://127.0.0.1:8000/products/1 [200 OK, 306B, 4ms]
+  ✓  Status code is 200
+  ✓  Stock is 18
+
+↳ Error: insufficient stock
+  POST http://127.0.0.1:8000/orders/ [409 Conflict, 228B, 4ms]
+  ✓  Status code is 409
+
+↳ Verify failed order changed no stock
+  GET http://127.0.0.1:8000/products/1 [200 OK, 306B, 4ms]
+  ✓  Status code is 200
+  ✓  Stock is still 18
+
+↳ Error: order without products
+  POST http://127.0.0.1:8000/orders/ [422 Unprocessable Content, 266B, 2ms]
+  ✓  Status code is 422
+
+↳ Error: client sends its own total
+  POST http://127.0.0.1:8000/orders/ [422 Unprocessable Content, 253B, 3ms]
+  ✓  Status code is 422
+
+↳ Error: customer does not exist
+  POST http://127.0.0.1:8000/orders/ [404 Not Found, 174B, 4ms]
+  ✓  Status code is 404
+
+↳ Retrieve all orders
+  GET http://127.0.0.1:8000/orders/ [200 OK, 474B, 5ms]
+  ✓  Status code is 200
+
+↳ Retrieve order by ID
+  GET http://127.0.0.1:8000/orders/1 [200 OK, 472B, 6ms]
+  ✓  Status code is 200
+  ✓  Has 2 items
+
+↳ Retrieve customer orders
+  GET http://127.0.0.1:8000/orders/customer/1 [200 OK, 474B, 4ms]
+  ✓  Status code is 200
+  ✓  Customer has 1 order
+
+↳ Update order status to Confirmed
+  PATCH http://127.0.0.1:8000/orders/1/status [200 OK, 474B, 5ms]
+  ✓  Status code is 200
+  ✓  Status is Confirmed
+
+↳ Error: skipping a status
+  PATCH http://127.0.0.1:8000/orders/1/status [409 Conflict, 224B, 4ms]
+  ✓  Status code is 409
+
+↳ Error: unknown status
+  PATCH http://127.0.0.1:8000/orders/1/status [422 Unprocessable Content, 303B, 5ms]
+  ✓  Status code is 422
+
+↳ Cancel order
+  PATCH http://127.0.0.1:8000/orders/1/cancel [200 OK, 474B, 6ms]
+  ✓  Status code is 200
+  ✓  Status is Cancelled
+
+↳ Verify stock was restored (18 to 20)
+  GET http://127.0.0.1:8000/products/1 [200 OK, 306B, 3ms]
+  ✓  Status code is 200
+  ✓  Stock is 20
+
+↳ Error: cancel the same order again
+  PATCH http://127.0.0.1:8000/orders/1/cancel [409 Conflict, 188B, 4ms]
+  ✓  Status code is 409
+
+❏ 5. Invalid IDs
+↳ Error: ID not found
+  GET http://127.0.0.1:8000/products/2147483647 [404 Not Found, 173B, 3ms]
+  ✓  Status code is 404
+
+↳ Error: ID is not a number
+  GET http://127.0.0.1:8000/products/abc [422 Unprocessable Content, 278B, 2ms]
+  ✓  Status code is 422
+
+↳ Error: order not found
+  GET http://127.0.0.1:8000/orders/2147483647 [404 Not Found, 171B, 3ms]
+  ✓  Status code is 404
+
+❏ 6. Delete
+↳ Error: product is used in an order
+  DELETE http://127.0.0.1:8000/products/1 [409 Conflict, 200B, 4ms]
+  ✓  Status code is 409
+
+↳ Error: customer has orders
+  DELETE http://127.0.0.1:8000/customers/1 [409 Conflict, 197B, 4ms]
+  ✓  Status code is 409
+
+↳ Error: category contains products
+  DELETE http://127.0.0.1:8000/categories/1 [409 Conflict, 201B, 4ms]
+  ✓  Status code is 409
+
+↳ Create product to delete
+  POST http://127.0.0.1:8000/products/ [201 Created, 307B, 4ms]
+  ✓  Status code is 201
+
+↳ Delete product
+  DELETE http://127.0.0.1:8000/products/3 [200 OK, 169B, 3ms]
+  ✓  Status code is 200
+
+↳ Register customer to delete
+  POST http://127.0.0.1:8000/customers/ [201 Created, 343B, 4ms]
+  ✓  Status code is 201
+
+↳ Delete customer
+  DELETE http://127.0.0.1:8000/customers/2 [200 OK, 170B, 3ms]
+  ✓  Status code is 200
+
+↳ Create category to delete
+  POST http://127.0.0.1:8000/categories/ [201 Created, 274B, 3ms]
+  ✓  Status code is 201
+
+↳ Delete category
+  DELETE http://127.0.0.1:8000/categories/2 [200 OK, 170B, 4ms]
+  ✓  Status code is 200
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              47 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              47 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              60 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 791ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 7.68kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 5ms [min: 2ms, max: 24ms, s.d.: 3ms] │
+└─────────────────────────────────────────────────────────────┘
